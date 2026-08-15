@@ -4,36 +4,158 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>generator list</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            margin: 2rem;
+            max-width: 900px;
+            color: #222;
+        }
+        h1 { font-size: 1.4rem; margin: 0; }
+        .intro { color: #555; }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .page-header img {
+            height: 70px;
+            width: auto;
+            flex: 0 0 auto;
+        }
+
+        .page-footer {
+            margin-top: 2.5rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #ddd;
+            color: #777;
+            font-size: 0.85rem;
+        }
+
+        .form-layout {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        .fields { flex: 0 1 70%; min-width: 0; }
+        .actions {
+            flex: 0 0 auto;
+            padding-top: 1.6rem;
+        }
+
+        .field { margin-bottom: 1rem; }
+        .field label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+        .field input[type="text"],
+        .field select,
+        .field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.4rem;
+            font: inherit;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+        }
+        .field textarea { resize: vertical; }
+
+        /* Hidden but still submitted with the form */
+        .field.hidden { display: none; }
+
+        button[type="submit"] {
+            padding: 0.6rem 1.4rem;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #2a6;
+            border-radius: 4px;
+            background: #2a6;
+            color: #fff;
+        }
+        button[type="submit"]:hover { background: #248055; }
+
+        @media (max-width: 640px) {
+            .form-layout { flex-direction: column; }
+            .actions { padding-top: 0; }
+        }
+    </style>
 </head>
 <body>
-    <h1>Wprowadź (skopiuj z excela) imiona i nazwiska uczestników zajęć</h1>
-	<p>Po naciśnięciu generuj, dostaniesz pdfa z powrotem.</p>
-    <p>Uwaga - dodano nowe funkcjonalnosci - mozna generowac liste gosci (od zadanego numeru) oraz jednorazowa liste zajec. Lista dla dzieci jeszcze w produkcji.</p>
+    <div class="page-header">
+        <img src="/kolektyw2.png" alt="Kolektyw Pomysłów">
+        <h1>Narzędzie go generowania list obecności i tym podobnych na potrzeby zajęć w CAL</h1>
+    </div>
+    <p class="intro">Po naciśnięciu guzika generuj, dostaniesz pdfa - strona zapyta gdzie zapisać plik (albo nie).</p>
+    <p class="intro">Uwaga - dodano nowe funkcjonalnosci - mozna juz generowac liste gosci (od zadanego numeru) oraz liste jednorazowa na zajecia. Lista dla dzieci jeszcze w produkcji.</p>
+
     <form action="/submit" method="post">
-        <label for="title">Tytuł zajęć (opcjonalnie):</label><br>
-        <input type="text" id="title" name="title" ><br><br>
+        <div class="form-layout">
+            <div class="fields">
+                <div class="field">
+                    <label for="dropdown_choice">Typ listy:</label>
+                    <select id="dropdown_choice" name="dropdown_choice">
+                        <option value="list1">Zajęcia dla dorosłych wielorazowa</option>
+                        <option value="list2">Zajęcia dla dorosłych jednorazowa - NOWOŚĆ</option>
+                        <option value="list3">Lista gości CAL</option>
+                        <option value="list4">dzieci lista jednorazowa (chwilowo nie działa)</option>
+                    </select>
+                </div>
 
-        <label for="prowadzacy">Prowadzący: (opcjonalnie):</label><br>
-        <input type="text" id="prowadzacy" name="prowadzacy" ><br><br>
+                <div class="field" id="field_title">
+                    <label for="title">Tytuł zajęć (opcjonalnie):</label>
+                    <input type="text" id="title" name="title">
+                </div>
 
-        <label for="data">Data zajęć: (opcjonalnie):</label><br>
-        <input type="text" id="data" name="data" ><br><br>
+                <div class="field" id="field_prowadzacy">
+                    <label for="prowadzacy">Prowadzący (opcjonalnie):</label>
+                    <input type="text" id="prowadzacy" name="prowadzacy">
+                </div>
 
-        <label for="starting_numerro">Numer początkowy:</label><br>
-        <input type="text" id="starting_numerro" name="starting_numerro" ><br><br>       
+                <div class="field">
+                    <label for="data">Data zajęć (opcjonalnie, podaj rok w przypadku listy gości):</label>
+                    <input type="text" id="data" name="data">
+                </div>
 
-        <label for="content">Lista nazwisk:</label><br>
-        <textarea name="multiline_input" rows="10" cols="50" placeholder="tu wpisz nazwiska..."></textarea>
-        <br>
+                <div class="field" id="field_starting_numerro">
+                    <label for="starting_numerro">Numer początkowy:</label>
+                    <input type="text" id="starting_numerro" name="starting_numerro">
+                </div>
 
-        <label for="dropdown_choice">Typ listy:</label><br>
-        <select id="dropdown_choice" name="dropdown_choice">
-            <option value="list1">dorosli wielorazowa</option>
-            <option value="list2">dorosli jednorazowa </option>
-            <option value="list3">goscie CAL</option>
-            <option value="list4">dzieci lista jednorazowa</option>
-        </select><br><br>
-        <button type="submit">Generuj</button>
+                <div class="field" id="field_multiline_input">
+                    <label for="multiline_input">Lista nazwisk:</label>
+                    <textarea id="multiline_input" name="multiline_input" rows="10" placeholder="tu wklej liste nazwisk z excela.."></textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Generuj</button>
+            </div>
+        </div>
+
+        <p class="page-footer">brak gwarancji jakichkolwiek, korzystanie na własną odpowiedzialność</p>
     </form>
+
+    <script>
+        const choice = document.getElementById('dropdown_choice');
+        const numerroField = document.getElementById('field_starting_numerro');
+        const namesField = document.getElementById('field_multiline_input');
+        const prowadzField = document.getElementById('field_prowadzacy');
+        const titleField = document.getElementById('field_title');
+
+        function syncFields() {
+            const isList3 = choice.value === 'list3';
+            numerroField.classList.toggle('hidden', !isList3);
+            namesField.classList.toggle('hidden', isList3);
+            prowadzField.classList.toggle('hidden', isList3);
+            titleField.classList.toggle('hidden', isList3);
+        }
+
+        choice.addEventListener('change', syncFields);
+        syncFields();
+    </script>
 </body>
 </html>

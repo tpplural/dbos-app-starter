@@ -82,6 +82,13 @@ def readme():
         html = file.read()
     return HTMLResponse(html)
 
+
+# Serves the logo used by form.html. Relative path, so it depends on the process CWD
+# being the repo root -- same assumption as the PDF asset loading.
+@app.get("/kolektyw2.png")
+def logo():
+    return FileResponse("kolektyw2.png", media_type="image/png")
+
 @app.post("/submit")
 async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdown_choice: str = Form(...), data: str = Form(...),starting_numerro: str = Form(...),multiline_input: str = Form(...)):
     DBOS.logger.info("--------------------------- called submit")
