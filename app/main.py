@@ -19,17 +19,24 @@ steps_event = "steps_event"
 
 # This endpoint uses DBOS to idempotently launch a crashproof background task with N steps.
 
-def generate_pdf_filename(data: str, name: str) -> str:
+def generate_pdf_filename(data: str, name: str, dropdown_choice: str) -> str:
+    corename = "lista.pdf"
+    if dropdown_choice == 'list1':
+        corename = "lista_wielorazowa.pdf"
+    elif dropdown_choice == 'list2':
+        corename = "lista_jednorazowa.pdf"
+    elif dropdown_choice == 'list3':
+        corename = "lista_gosci.pdf"
+    elif dropdown_choice == 'list4':
+        corename = "lista_dla_dzieci.pdf"
+        # Format the filename
     # Use current date if 'data' is empty
     if not data:
         data = datetime.now().strftime("%Y.%m.%d")
-    
-    # Format the filename
     if name:
-        filename = f"{data}_{name}_lista_dorosli.pdf"
+        filename = f"{data}_{name}_{corename}"
     else:
-        filename = f"{data}_lista_dorosli.pdf"
-    
+        filename = f"{data}_{corename}"
     return filename
 
 def sanitize_input(input_data):
@@ -92,7 +99,7 @@ def logo():
 @app.post("/submit")
 async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdown_choice: str = Form(...), data: str = Form(...),starting_numerro: str = Form(...),multiline_input: str = Form(...)):
     DBOS.logger.info("--------------------------- called submit")
-    file_path = generate_pdf_filename(data, title) 
+    file_path = generate_pdf_filename(data, title,dropdown_choice) 
     if dropdown_choice == 'list1':
         DBOS.logger.info("--------------------------- first element from dropwon chosen")
         create_pdf_dorosli(title ,prowadzacy, data, multiline_input, file_path)
