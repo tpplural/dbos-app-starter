@@ -19,6 +19,34 @@ def load_create_pdf_function():
 
     return create_pdf_dorosli
 
+def load_create_pdf_jednorazowa_function():
+    try:
+        from app.pdf_generation import create_pdf_dorosli_jednorazowa
+    except ModuleNotFoundError as error:
+        missing_module = error.name or "unknown"
+        print(
+            "Missing dependency: "
+            f"{missing_module}. Install project dependencies with: pip install -r requirements.txt",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from error
+
+    return create_pdf_dorosli_jednorazowa
+
+def load_lista_gosci_function():
+    try:
+        from app.pdf_generation import create_pdf_lista_gosci
+    except ModuleNotFoundError as error:
+        missing_module = error.name or "unknown"
+        print(
+            "Missing dependency: "
+            f"{missing_module}. Install project dependencies with: pip install -r requirements.txt",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from error
+
+    return create_pdf_lista_gosci
+
 
 def main() -> None:
     project_root = Path(__file__).resolve().parent
@@ -40,6 +68,8 @@ def main() -> None:
     )
 
     create_pdf_dorosli = load_create_pdf_function()
+    create_pdf_dorosli_jdnorazowa = load_create_pdf_jednorazowa_function()
+    create_pdf_lista_gosci = load_lista_gosci_function()
 
     previous_cwd = Path.cwd()
     try:
@@ -51,10 +81,26 @@ def main() -> None:
             multiline_input=multiline_input,
             filename=str(output_file),
         )
+        output_file = output_dir / "sample_lista_dorosli_jednorazowa.pdf"
+        create_pdf_dorosli_jdnorazowa(
+                    title=title,
+                    prowadzacy=prowadzacy,
+                    date=date,
+                    multiline_input=multiline_input,
+                    filename=str(output_file),
+                )
+        output_file = output_dir / "sample_lista_gosci.pdf"
+        create_pdf_lista_gosci(
+                            date="2026",
+                            filename=str(output_file),
+                            starting_number = str(25),
+                        )
     finally:
         os.chdir(previous_cwd)
 
     print(f"PDF generated: {output_file}")
+
+
 
 
 if __name__ == "__main__":

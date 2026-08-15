@@ -6,7 +6,7 @@ from fastapi import FastAPI, Form, Request, Depends
 from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse
 import os
 from datetime import datetime
-from app.pdf_generation import create_pdf_dorosli, create_pdf_dorosli_jednorazowa
+from app.pdf_generation import create_pdf_dorosli, create_pdf_dorosli_jednorazowa, create_pdf_lista_gosci
 
 # Welcome to DBOS!
 # This is a template application built with DBOS and FastAPI.
@@ -83,7 +83,7 @@ def readme():
     return HTMLResponse(html)
 
 @app.post("/submit")
-async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdown_choice: str = Form(...), data: str = Form(...),multiline_input: str = Form(...)):
+async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdown_choice: str = Form(...), data: str = Form(...),starting_numerro: str = Form(...),multiline_input: str = Form(...)):
     DBOS.logger.info("--------------------------- called submit")
     file_path = generate_pdf_filename(data, title) 
     if dropdown_choice == 'list1':
@@ -94,7 +94,7 @@ async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdow
         create_pdf_dorosli_jednorazowa(title ,prowadzacy, data, multiline_input, file_path)
     elif dropdown_choice == 'list3':
         DBOS.logger.info("lista gosci chosen")
-        create_pdf_dorosli(title ,prowadzacy, data, multiline_input, file_path)
+        create_pdf_lista_gosci(data, file_path, starting_numerro)
     elif dropdown_choice == 'list4':
         DBOS.logger.info("lista gosci chosen")
         create_pdf_dorosli(title ,prowadzacy, data, multiline_input, file_path)

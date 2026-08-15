@@ -8,6 +8,7 @@
 <body>
     <h1>Wprowadź (skopiuj z excela) imiona i nazwiska uczestników zajęć</h1>
 	<p>Po naciśnięciu generuj, dostaniesz pdfa z powrotem.</p>
+    <p>Uwaga - dodano nowe funkcjonalnosci - mozna generowac liste gosci (od zadanego numeru) oraz jednorazowa liste zajec. Lista dla dzieci jeszcze w produkcji.</p>
     <form action="/submit" method="post">
         <label for="title">Tytuł zajęć (opcjonalnie):</label><br>
         <input type="text" id="title" name="title" ><br><br>
@@ -17,6 +18,9 @@
 
         <label for="data">Data zajęć: (opcjonalnie):</label><br>
         <input type="text" id="data" name="data" ><br><br>
+
+        <label for="starting_numerro">Numer początkowy:</label><br>
+        <input type="text" id="starting_numerro" name="starting_numerro" ><br><br>       
 
         <label for="content">Lista nazwisk:</label><br>
         <textarea name="multiline_input" rows="10" cols="50" placeholder="tu wpisz nazwiska..."></textarea>
