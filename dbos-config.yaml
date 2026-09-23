@@ -8,13 +8,4 @@ language: python
 runtimeConfig:
   start:
     - "fastapi run app/main.py"
-database:
-  hostname: localhost
-  port: 5432
-  username: postgres
-  password: ${PGPASSWORD}
-  migrate:
-    - echo 'No migrations specified'
-telemetry:
-  logs:
-    logLevel: INFO
+system_database_url: ${DBOS_SYSTEM_DATABASE_URL}

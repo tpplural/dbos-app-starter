@@ -1,19 +1,38 @@
 import os
 import time
-
-from dbos import DBOS, SetWorkflowID
-from fastapi import FastAPI, Form, Request, Depends
-from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse
-import os
+from contextlib import asynccontextmanager
 from datetime import datetime
+
+from dbos import DBOS, DBOSConfig, SetWorkflowID
+from fastapi import FastAPI, Form
+from fastapi.responses import HTMLResponse, FileResponse
+
 from app.pdf_generation import create_pdf_dorosli, create_pdf_dorosli_jednorazowa, create_pdf_lista_gosci
 
 # Welcome to DBOS!
 # This is a template application built with DBOS and FastAPI.
 # It shows you how to use DBOS to build background tasks that are resilient to any failure.
 
-app = FastAPI()
-DBOS(fastapi=app)
+# DBOS 3.x removed the fastapi=app shortcut on the DBOS() constructor; DBOS is now
+# launched/torn down from a FastAPI lifespan instead. See
+# https://docs.dbos.dev/python/upgrading#fastapi-and-flask-integrations
+config: DBOSConfig = {
+    "name": "dbos-app-starter",
+    "system_database_url": os.environ.get("DBOS_SYSTEM_DATABASE_URL"),
+}
+DBOS(config=config)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    DBOS.launch()
+    try:
+        yield
+    finally:
+        DBOS.destroy()
+
+
+app = FastAPI(lifespan=lifespan)
 
 steps_event = "steps_event"
 

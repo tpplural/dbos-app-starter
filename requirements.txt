@@ -1,3 +1,4 @@
-dbos==0.15.0
+dbos[otel]==3.0.0
+fastapi[standard]
 fpdf2
 python-multipart
