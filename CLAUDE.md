@@ -9,31 +9,9 @@ Kolektyw Pomysłów community activities in Wrocław. A user pastes participant 
 HTML form; the server renders a branded PDF (header/footer images, DejaVu font for Polish
 characters) and returns it as a download. UI text and PDF content are in Polish.
 
-## Deployment
-
-This app is deployed to **DBOS Cloud** (`kolektyw_pomyslow-dbos-app-starter.cloud.dbos.dev`),
-deployed from the `main` branch. DBOS Cloud requires the app to be a DBOS application (a valid
-`dbos-config.yaml` plus `DBOS(...)` initialized in code) — its gateway health-checks and routes
-traffic to your process via the DBOS admin API, which only comes up if DBOS is actually launched.
-**Do not remove the DBOS integration while this app stays on DBOS Cloud** — a plain FastAPI app
-with no DBOS SDK initialized will build and start, but the gateway has nothing to route to,
-which surfaces as 500 "failed to route request" errors with no application-level logs.
-
-The actual PDF-generation logic is plain synchronous request handling and does not use DBOS
-workflows/durability for anything real; the `@DBOS.workflow`/`@DBOS.step` code and the
-`/background`, `/last_step` endpoints in `app/main.py` are leftover template demo code, kept
-only because DBOS itself needs to stay wired up for Cloud routing to work.
-
-DBOS is pinned in `requirements.txt` (`dbos[otel]==3.0.0`, bumped from a very stale `0.15.0` in
-September 2026 — that staleness was the direct cause of a "failed to route request" outage).
-**Periodically check for new `dbos` releases** and re-test after bumping — DBOS Python has made
-breaking changes across major versions (see https://docs.dbos.dev/python/upgrading), and a version
-pinned and forgotten for too long risks the cloud platform's protocol moving on without it again.
-
 ## Commands
 
-Local dev needs no Postgres/Docker — DBOS 3.x defaults to a local SQLite system database when
-`DBOS_SYSTEM_DATABASE_URL` isn't set.
+No database or external services are required.
 
 ```shell
 # Set up env
@@ -52,9 +30,7 @@ is a standalone script, not a pytest suite.
 
 ## Architecture
 
-- [app/main.py](app/main.py) — the FastAPI app. `DBOS(config=...)` is constructed at import time;
-  `DBOS.launch()`/`DBOS.destroy()` run from the FastAPI `lifespan` (required since DBOS 3.x removed
-  the `DBOS(fastapi=app)` constructor shortcut). Routes: `GET /` serves
+- [app/main.py](app/main.py) — the FastAPI app. Routes: `GET /` serves
   [html/form.html](html/form.html); `GET /kolektyw2.png` serves the form logo;
   `POST /submit` reads form fields, picks a generator based on `dropdown_choice`, and
   returns the PDF via `FileResponse`.
