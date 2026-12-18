@@ -59,7 +59,7 @@ def logo():
     return FileResponse("kolektyw2.png", media_type="image/png")
 
 @app.post("/submit")
-async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdown_choice: str = Form(...), data: str = Form(...),starting_numerro: str = Form(...),multiline_input: str = Form(...)):
+async def submit_form(title: str = Form(...),prowadzacy: str = Form(...),dropdown_choice: str = Form(...), data: str = Form(...),starting_numerro: str = Form("1"),multiline_input: str = Form(...)):
     logger.info("--------------------------- called submit")
     download_name = generate_pdf_filename(data, title,dropdown_choice)
     # Render into a unique temp file (never a user-controlled path) and delete it
